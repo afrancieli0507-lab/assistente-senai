@@ -594,6 +594,8 @@ async function carregarAcervoRemoto(fecharModalSeOk) {
     const json = await solicitarAPIvoz({ acao: "consultar_acervo" });
     if (json.ok && Array.isArray(json.acervo)) {
       acervoCache = json.acervo;
+      const btnIniciar=document.getElementById("btnIniciar");
+      if(btnIniciar)btnIniciar.disabled=acervoCache.length===0;
       pendentes2aCache = json.pendentes2a || {};
       historicoCache = Array.isArray(json.historico) ? json.historico : [];
       operadorNome = json.operador || email;
@@ -603,12 +605,17 @@ async function carregarAcervoRemoto(fecharModalSeOk) {
         document.getElementById("modalConfig").classList.add("oculto");
       }
       atualizarPainelProgresso();
+      if(!acervoCache.length)rodape.textContent="⚠️ Não foram encontrados livros inventariáveis. Verifique o saldo no Acervo e a configuração de Somente Consulta.";
     } else {
-      rodape.textContent = `❌ ${json.mensagem || "E-mail não autorizado na planilha."}`;
+      acervoCache=[];
+      rodape.textContent = `❌ ${json.mensagem || json.erro || "Não foi possível carregar os livros. Abra novamente pelo portal autenticado."}`;
+      const btnIniciar=document.getElementById("btnIniciar");if(btnIniciar)btnIniciar.disabled=true;
       document.getElementById("modalConfig").classList.remove("oculto");
     }
   } catch (err) {
+    acervoCache=[];
     rodape.textContent = `❌ Falha de conexão com a planilha: ${err.message || err}`;
+    const btnIniciar=document.getElementById("btnIniciar");if(btnIniciar)btnIniciar.disabled=true;
   }
   } finally {
     ocultarCarregamento();
